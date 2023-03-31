@@ -10,14 +10,15 @@ struct HOperator{T}
     N::Int
     K_diag::CuTensor{Complex{T}}
     K_mixed::CuTensor{Complex{T}}
-    Vs::CuArray{T}
-    function HOperator{T}(V_twobody::Function, d::Int, n::Int, N::Int, L::T, μ::T, n_image::Int) where {T<:Float}
+    Vs::CuArray{Complex{T}}
+    hermitian::Bool
+    function HOperator{T}(V_twobody::Function, d::Int, n::Int, N::Int, L::T, ϕ::T, μ::T, n_image::Int) where {T<:Float}
         k = -N÷2:N÷2-1
-        K_partial = (im / sqrt(2 * μ)) .* ∂_1DOF.(L, N, k, k')
+        K_partial = (exp(-im * ϕ) * im / sqrt(2 * μ)) .* ∂_1DOF.(L, N, k, k')
         K_diag = CuTensor(CuArray(K_partial * K_partial), ['a', 'A'])
         K_mixed = CuTensor(CuArray(K_partial), ['a', 'A']) * CuTensor(CuArray(K_partial), ['b', 'B'])
-        Vs = calculate_Vs(V_twobody, d, n, N, L, n_image)
-        return new{T}(d, n, N, K_diag, K_mixed, Vs)
+        Vs = calculate_Vs(V_twobody, d, n, N, L, ϕ, n_image)
+        return new{T}(d, n, N, K_diag, K_mixed, Vs, ϕ == 0.0)
     end
 end
 
@@ -88,10 +89,10 @@ end
 tolerance = 1e-6
 
 "Wrapper for KrylovKit.eigsolve"
-function eig(H::HOperator{T}, levels::Int)::Tuple{Vector{T},Any,Any} where {T<:Float}
+function eig(H::HOperator{T}, levels::Int; resonances = !H.hermitian)::Tuple{Vector{Complex{T}},Any,Any} where {T<:Float}
     x₀ = CUDA.rand(Complex{T}, vectorDims(H)...) # ... added
     synchronize()
-    evals, evecs, info = eigsolve(H, x₀, levels, :SR; ishermitian = true, tol = tolerance)
-    info.converged < levels && throw(error("Not enough convergence"))
-    return real.(evals), evecs, info
+    evals, evecs, info = eigsolve(H, x₀, levels, resonances ? :LI : :SR; ishermitian = H.hermitian, tol = tolerance)
+    resonances || info.converged < levels && throw(error("Not enough convergence")) # don't check convergence for resonances
+    return evals, evecs, info
 end

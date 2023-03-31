@@ -9,12 +9,13 @@ struct HOperator{T}
     L::T
     μ::T
     ∂1::Matrix{Complex{T}}
-    Vs::Array{T}
-    function HOperator{T}(V_twobody::Function, d::Int, n::Int, N::Int, L::T, μ::T, n_image::Int) where {T<:Float}
+    Vs::Array{Complex{T}}
+    hermitian::Bool
+    function HOperator{T}(V_twobody::Function, d::Int, n::Int, N::Int, L::T, ϕ::T, μ::T, n_image::Int) where {T<:Float}
         k = -N÷2:N÷2-1
-        ∂1 = ∂_1DOF.(L, N, k, k')
-        Vs = calculate_Vs(V_twobody, d, n, N, L, n_image)
-        return new{T}(d, n, N, L, μ, ∂1, Vs)
+        ∂1 = exp(-im * ϕ) .* ∂_1DOF.(L, N, k, k')
+        Vs = calculate_Vs(V_twobody, d, n, N, L, ϕ, n_image)
+        return new{T}(d, n, N, L, μ, ∂1, Vs, ϕ == 0.0)
     end
 end
 
@@ -64,9 +65,9 @@ end
 tolerance = 1e-6
 
 "Wrapper for KrylovKit.eigsolve"
-function eig(H::HOperator{T}, levels::Int)::Tuple{Vector{T},Any,Any} where {T<:Float}
+function eig(H::HOperator{T}, levels::Int; resonances = !H.hermitian)::Tuple{Vector{Complex{T}},Any,Any} where {T<:Float}
     x₀ = rand(Complex{T}, vectorDims(H))
-    evals, evecs, info = eigsolve(H, x₀, levels, :SR; ishermitian = true, tol = tolerance)
-    info.converged < levels && throw(error("Not enough convergence"))
-    return real.(evals), evecs, info
+    evals, evecs, info = eigsolve(H, x₀, levels, resonances ? :LI : :SR; ishermitian = H.hermitian, tol = tolerance)
+    resonances || info.converged < levels && throw(error("Not enough convergence")) # don't check convergence for resonances
+    return evals, evecs, info
 end
