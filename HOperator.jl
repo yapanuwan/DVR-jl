@@ -122,14 +122,8 @@ function LinearAlgebra.mul!(out::CuArray{Complex{T}}, H::HOperator{T}, v::CuArra
     return out_t.data
 end
 
-"Apply 'H' on 'v' and return the result using the 'cpu_tensor' backend"
-function (H::HOperator{T})(v::Array{Complex{T}})::Array{Complex{T}} where {T<:Float}
-    out = similar(v)
-    return mul!(out, H, v)
-end
-
-"Apply 'H' on 'v' and return the result using the 'gpu_cutensor' backend"
-function (H::HOperator{T})(v::CuArray{Complex{T}})::CuArray{Complex{T}} where {T<:Float}
+"Apply 'H' on 'v' and return the result"
+function (H::HOperator)(v)
     out = similar(v)
     return mul!(out, H, v)
 end
