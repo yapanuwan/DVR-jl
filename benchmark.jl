@@ -1,4 +1,4 @@
-include("HOperator.jl")
+include("Hamiltonian.jl")
 
 GPU_mode = !("CPU" in ARGS) && CUDA.functional() && CUDA.has_cuda() && CUDA.has_cuda_gpu()
 
@@ -31,7 +31,7 @@ n_image=1
 
 for L::T in 5.0:14.0
     println("Constructing H operator...")
-    @time H=HOperator{T}(V_test,3,3,N,L,convert(T,0),convert(T,μ),n_image,mode)
+    @time H=Hamiltonian{T}(V_test,3,3,N,L,convert(T,0),convert(T,μ),n_image,mode)
     println("Applying H 1000 times...")
     if GPU_mode
         v=CUDA.rand(Complex{T},vectorDims(H)...)
