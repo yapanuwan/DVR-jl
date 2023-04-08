@@ -1,4 +1,4 @@
-include("CPU.jl")
+include("Hamiltonian.jl")
 
 T=Float32
 
@@ -13,7 +13,7 @@ L::T = 16
 n_imag = 0
 μ::T = 0.5
 
-H = HOperator{T}(V_test, d, n, N, L, μ, n_imag)
+H = HOperator{T}(V_test, d, n, N, L, μ, n_imag, cpu_tensor)
 dim = N ^ (d * (n - 1))
 H_mat = zeros(Complex{T}, dim, dim)
 iter = CartesianIndices(vectorDims(H))
