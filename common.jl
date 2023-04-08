@@ -28,10 +28,10 @@ function get_Δk(n::Int, N::Int, i::CartesianIndex, dim::Int, p1::Int, p2::Int):
 end
 
 "Calculate diagonal elements of the V matrix"
-function calculate_Vs(V_twobody::Function, d::Int, n::Int, N::Int, L::T, n_image::Int)::Array{T} where {T<:Float}
-    L²_over_N² = (L / N)^2
+function calculate_Vs(V_twobody::Function, d::Int, n::Int, N::Int, L::T, ϕ::T, n_image::Int)::Array{Complex{T}} where {T<:Float}
+    coeff² = (exp(im * ϕ) * L / N)^2
     images = collect.(Iterators.product(fill(-n_image:n_image, d)...)) # TODO: Learn how to use tuples instead of vectors
-    Vs = zeros(T, fill(N, d * (n - 1))...)
+    Vs = zeros(Complex{T}, fill(N, d * (n - 1))...)
     Threads.@threads for i in CartesianIndices(Vs)
         for p1 in 1:n
             for p2 in (p1 + 1):n
@@ -48,7 +48,7 @@ function calculate_Vs(V_twobody::Function, d::Int, n::Int, N::Int, L::T, n_image
                 end
                 for image in images
                     Δk² = norm_square(min_Δk .- (N .* image))
-                    Vs[i] += V_twobody(Δk² * L²_over_N²)
+                    Vs[i] += V_twobody(Δk² * coeff²)
                 end
             end
         end
