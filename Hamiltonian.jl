@@ -5,11 +5,7 @@ using TensorOperations, KrylovKit, LinearAlgebra, CUDA, CUDA.CUTENSOR
 
 "A Hamiltonian that can be applied to a vector"
 struct Hamiltonian{T}
-    d::Int
-    n::Int
-    N::Int
-    L::T
-    μ::T
+    s::system{T}
     K_partial::Matrix{Complex{T}}
     K_diag::Union{CuTensor{Complex{T}},Nothing}
     K_mixed::Union{CuTensor{Complex{T}},Nothing}
@@ -17,12 +13,12 @@ struct Hamiltonian{T}
     hermitian::Bool
     mode::Hamiltonian_backend
 
-    function Hamiltonian{T}(V_twobody::Function, d::Int, n::Int, N::Int, L::T, ϕ::T, μ::T, n_image::Int, mode::Hamiltonian_backend) where {T<:Float}
+    function Hamiltonian{T}(s::system{T}, V_twobody::Function, ϕ::Real, n_image::Int, mode::Hamiltonian_backend) where {T<:Float}
         @assert mode != gpu_cutensor || CUDA.functional() && CUDA.has_cuda() && CUDA.has_cuda_gpu() "CUDA not available"
-        k = -N÷2:N÷2-1
-        Vs = calculate_Vs(V_twobody, d, n, N, L, ϕ, n_image)
+        k = -s.N÷2:s.N÷2-1
+        Vs = calculate_Vs(V_twobody, s, convert(T, ϕ), n_image)
         hermitian = ϕ == 0.0
-        K_partial = (exp(-im * ϕ) * im / sqrt(2 * μ)) .* ∂_1DOF.(L, N, k, k')
+        K_partial = (exp(-im * convert(T, ϕ)) * im / sqrt(2 * s.μ)) .* ∂_1DOF.(Ref(s), k, k')
         K_diag = nothing
         K_mixed = nothing
         if mode == gpu_cutensor
@@ -30,15 +26,15 @@ struct Hamiltonian{T}
             K_mixed = CuTensor(CuArray(K_partial), ['a', 'A']) * CuTensor(CuArray(K_partial), ['b', 'B'])
             Vs = CuArray(Vs)
         end
-        return new{T}(d, n, N, L, μ, K_partial, K_diag, K_mixed, Vs, hermitian, mode)
+        return new{T}(s, K_partial, K_diag, K_mixed, Vs, hermitian, mode)
     end
 end
 
-Base.size(H::Hamiltonian, i::Int)::Int = (i == 1 || i == 2) ? H.N^(H.d * (H.n - 1)) : throw(ArgumentError("Hamiltonian only has 2 dimesions"))
+Base.size(H::Hamiltonian, i::Int)::Int = (i == 1 || i == 2) ? H.s.N^(H.s.d * (H.s.n - 1)) : throw(ArgumentError("Hamiltonian only has 2 dimesions"))
 Base.size(H::Hamiltonian)::Dims{2} = (size(H, 1), size(H, 2))
 
 "Dimensions of a vector to which 'H' can be applied"
-vectorDims(H::Hamiltonian)::Dims = tuple(fill(H.N, H.d * (H.n - 1))...)
+vectorDims(H::Hamiltonian)::Dims = tuple(fill(H.s.N, H.s.d * (H.s.n - 1))...)
 
 "Apply 'H' on 'v' and store the result in 'out' using the 'cpu_tensor' backend"
 function LinearAlgebra.mul!(out::Array{Complex{T}}, H::Hamiltonian{T}, v::Array{Complex{T}})::Array{Complex{T}} where {T<:Float}
@@ -46,13 +42,13 @@ function LinearAlgebra.mul!(out::Array{Complex{T}}, H::Hamiltonian{T}, v::Array{
     # apply V operator
     @. out = H.Vs * v
     # apply K opereator
-    coords = H.n - 1
-    nconList_v_template = -collect(1:H.d*(coords))
-    for dim = 1:H.d
+    coords = H.s.n - 1
+    nconList_v_template = -collect(1:H.s.d*(coords))
+    for dim = 1:H.s.d
         for coord1 = 1:coords
             for coord2 = 1:coord1
-                i1 = which_index(H.n, dim, coord1)
-                i2 = which_index(H.n, dim, coord2)
+                i1 = which_index(H.s, dim, coord1)
+                i2 = which_index(H.s, dim, coord2)
                 nconList_1 = [-i1, 1]
                 nconList_2 = [-i2, 2]
                 nconList_v = copy(nconList_v_template)
@@ -85,15 +81,15 @@ function LinearAlgebra.mul!(out::CuArray{Complex{T}}, H::Hamiltonian{T}, v::CuAr
     NVTX.@range "V" @. out = H.Vs * v
     synchronize(ctx)
     # apply K opereator
-    coords = H.n - 1
-    inds_template = ('a' - 1) .+ collect(1:H.d*(coords))
+    coords = H.s.n - 1
+    inds_template = ('a' - 1) .+ collect(1:H.s.d*(coords))
     v_t = CuTensor(v, copy(inds_template))
     out_t = CuTensor(out, copy(inds_template))
-    for dim = 1:H.d
+    for dim = 1:H.s.d
         for coord1 = 1:coords
             for coord2 = 1:coord1
-                i1 = which_index(H.n, dim, coord1)
-                i2 = which_index(H.n, dim, coord2)
+                i1 = which_index(H.s, dim, coord1)
+                i2 = which_index(H.s, dim, coord2)
                 @assert v_t.inds == inds_template "v indices permuted"
                 if i1 == i2
                     @assert H.K_diag.inds[2] == 'A' "K_diag indices permuted"
