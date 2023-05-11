@@ -27,11 +27,10 @@ end
 
 N=10
 n_image=1
-μ=0.5
 
 for L in 5.0:14.0
     println("Constructing H operator...")
-    s=system{T}(3,3,N,L,μ)
+    s=system{T}(3,3,N,L)
     @time H=Hamiltonian{T}(s,V_test,0,n_image,mode)
     println("Applying H 1000 times...")
     if GPU_mode

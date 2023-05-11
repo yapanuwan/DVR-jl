@@ -8,7 +8,7 @@ struct system{T}
     L::T
     μ::T
 
-    system{T}(d::Int, n::Int, N::Int, L::Real, μ::Real) where {T<:Float} = new{T}(d, n, N, convert(T, L), convert(T, μ))
+    system{T}(d::Int, n::Int, N::Int, L::Real, μ::Real=0.5) where {T<:Float} = new{T}(d, n, N, convert(T, L), convert(T, μ))
 end
 
 norm_square(x::Array{Int})::Int = sum(x .* x)
