@@ -7,7 +7,7 @@ V_gauss(r2) =
 
 d = 3
 n = 2
-N = 16
+N = 64
 ϕ = pi/6
 
 open("ComplexScaling-FV.dat", "w") do f
