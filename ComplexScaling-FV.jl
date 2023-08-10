@@ -7,11 +7,11 @@ V_gauss(r2) =
 
 d = 3
 n = 2
-N = 64
+N = 96
 ϕ = pi/6
 
 open("ComplexScaling-FV.dat", "w") do f
-    for L = range(16, 32, length=33)
+    for L = range(20, 35, length=16)
         println("Calculating L=", L)
         s = system{T}(d, n, N, L)
         H = Hamiltonian{T}(s, V_gauss, ϕ, 0, mode)
