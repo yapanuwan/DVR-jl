@@ -1,5 +1,5 @@
 include("common.jl")
-using TensorOperations, KrylovKit, LinearAlgebra, CUDA, cuTENSOR
+using TensorOperations, KrylovKit, LinearAlgebra, CUDA, cuTENSOR, NVTX
 
 @enum Hamiltonian_backend cpu_tensor gpu_cutensor
 
