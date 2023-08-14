@@ -1,3 +1,9 @@
+# Calculation outputs
+*.dat
+*.csv
+*.hdf5
+*.out
+
 # Temporary and scratch files
 temp/
 scratch/
