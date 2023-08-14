@@ -1,5 +1,5 @@
 using DelimitedFiles
-rotations = readdlm("rotations.csv", ',', Int, '\n')
+rotations = readdlm("rotations.mat", ',', Int, '\n')
 rotations = reshape(rotations, (24, 3, 3))
 
 N = 24
