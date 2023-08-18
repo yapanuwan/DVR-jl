@@ -41,7 +41,7 @@ function ∂_1DOF(s::system{T}, k::Int, l::Int)::Complex{T} where {T<:Float}
 end
 
 "Which index (dimension of the multidimensional array) corresponds to spatial dimension 'dim' and particle 'p'?"
-which_index(s::system, dim::Int, p::Int)::Int = (dim - 1) * (s.n - 2) + p + 1
+which_index(s::system, dim::Int, p::Int)::Int = p == 1 ? 1 : (dim - 1) * (s.n - 2) + p + 1
 
 "Δk (distance in terms of lattice paramter) between two particles along the given dimension"
 function get_k(s::system, i::CartesianIndex, dim::Int, p::Int)::Int
@@ -90,7 +90,7 @@ function calculate_Vs(s::system{T}, V_twobody::Function, ϕ::T, n_image::Int)::A
                 end
             end
         end
-        Vs[i] *= s.multiplicity[i[1]]^2
+        Vs[i] *= s.multiplicity[i[1]]
     end
     return Vs
 end
