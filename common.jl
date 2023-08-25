@@ -15,17 +15,18 @@ struct system{T}
     unique_i::Array{Int}
     unique_point::Array{Int}
     multiplicity::Array{Int}
+    labels::Array{Int}
 
     function system{T}(d::Int, n::Int, N::Int, L::Real, μ::Real=0.5, sym::rep=all) where {T<:Float}
         @assert d == 3 "Only supports 3D"
         if sym == all
-            unique_i, unique_point, multiplicity = calculate_all_data(N)
+            unique_i, unique_point, multiplicity, labels = calculate_all_data(N)
         elseif sym == A1
-            unique_i, unique_point, multiplicity = calculate_A1_data(N)
+            unique_i, unique_point, multiplicity, labels = calculate_A1_data(N)
         else
             throw(ArgumentError("Symmetry not yet implemented"))
         end
-        return new{T}(d, n, N, convert(T, L), convert(T, μ), sym, unique_i, unique_point, multiplicity)
+        return new{T}(d, n, N, convert(T, L), convert(T, μ), sym, unique_i, unique_point, multiplicity, labels)
     end
 end
 
@@ -90,7 +91,6 @@ function calculate_Vs(s::system{T}, V_twobody::Function, ϕ::T, n_image::Int)::A
                 end
             end
         end
-        Vs[i] *= s.multiplicity[i[1]]
     end
     return Vs
 end
