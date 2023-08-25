@@ -10,7 +10,7 @@ n = 2
 N = 96
 ϕ = pi/6
 
-open("ComplexScaling-FV.dat", "w") do f
+open("ComplexScaling-FV-res.dat", "w") do f
     for L = range(20, 35, length=16)
         println("Calculating L=", L)
         s = system{T}(d, n, N, L)
