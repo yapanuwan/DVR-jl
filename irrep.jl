@@ -44,21 +44,30 @@ end
 
 function sym_reduce(s, K_partial)
     I = one(K_partial)
-    K_partial_x = kron(kron(K_partial, I), I)
-    K_partial_y = kron(kron(I, K_partial), I)
-    K_partial_z = kron(kron(I, I), K_partial)
+
+    K_partial_x1 = kron(kron(K_partial, I), I)
+    K_partial_y1 = kron(kron(I, K_partial), I)
+    K_partial_z1 = kron(kron(I, I), K_partial)
+
+    K_partial_x2 = kron(kron(K_partial, I), I)
+    K_partial_y2 = kron(kron(I, K_partial), I)
+    K_partial_z2 = kron(kron(I, I), K_partial)
 
     for (i, label) in enumerate(s.labels)
         if i != label
-            K_partial_x[:, i] += K_partial_x[:, label]
-            K_partial_y[:, i] += K_partial_y[:, label]
-            K_partial_z[:, i] += K_partial_z[:, label]
+            K_partial_x2[:, i] .+= K_partial_x2[:, label]
+            K_partial_y2[:, i] .+= K_partial_y2[:, label]
+            K_partial_z2[:, i] .+= K_partial_z2[:, label]
         end
     end
 
-    K_partial_x = K_partial_x[s.unique_i, s.unique_i]
-    K_partial_y = K_partial_y[s.unique_i, s.unique_i]
-    K_partial_z = K_partial_z[s.unique_i, s.unique_i]
+    K_partial_x1 = K_partial_x1[s.unique_i, :]
+    K_partial_y1 = K_partial_y1[s.unique_i, :]
+    K_partial_z1 = K_partial_z1[s.unique_i, :]
 
-    return K_partial_x, K_partial_y, K_partial_z
+    K_partial_x2 = K_partial_x2[:, s.unique_i]
+    K_partial_y2 = K_partial_y2[:, s.unique_i]
+    K_partial_z2 = K_partial_z2[:, s.unique_i]
+
+    return (K_partial_x1, K_partial_y1, K_partial_z1), (K_partial_x2, K_partial_y2, K_partial_z2)
 end

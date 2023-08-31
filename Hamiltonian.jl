@@ -10,6 +10,7 @@ struct Hamiltonian{T}
     K_diag::Union{CuTensor{Complex{T}},Nothing}
     K_mixed::Union{CuTensor{Complex{T}},Nothing}
     K_partial_1::Union{Tuple,Nothing}
+    K_partial_2::Union{Tuple,Nothing}
     Vs::Union{Array{Complex{T}},CuArray{Complex{T}}}
     hermitian::Bool
     mode::Hamiltonian_backend
@@ -19,7 +20,7 @@ struct Hamiltonian{T}
         k = -s.N÷2:s.N÷2-1
         hermitian = ϕ == 0.0
         K_partial = (exp(-im * convert(T, ϕ)) * im / sqrt(2 * s.μ)) .* ∂_1DOF.(Ref(s), k, k')
-        K_partial_1 = sym_reduce(s, K_partial)
+        K_partial_1, K_partial_2 = sym_reduce(s, K_partial)
         Vs = calculate_Vs(s, V_twobody, convert(T, ϕ), n_image)
         if mode == gpu_cutensor
             K_diag = CuTensor(CuArray(K_partial * K_partial), ['a', 'A'])
@@ -29,7 +30,7 @@ struct Hamiltonian{T}
             K_diag = nothing
             K_mixed = nothing    
         end
-        return new{T}(s, K_partial, K_diag, K_mixed, K_partial_1, Vs, hermitian, mode)
+        return new{T}(s, K_partial, K_diag, K_mixed, K_partial_1, K_partial_2, Vs, hermitian, mode)
     end
 end
 
@@ -62,7 +63,7 @@ function LinearAlgebra.mul!(out::Array{Complex{T}}, H::Hamiltonian{T}, v::Array{
                 nconList_v[i2] = 2
 
                 tensor1 = coord1 == 1 ? H.K_partial_1[dim] : H.K_partial
-                tensor2 = coord2 == 1 ? H.K_partial_1[dim] : H.K_partial
+                tensor2 = coord2 == 1 ? H.K_partial_2[dim] : H.K_partial
                 v_new = @ncon((tensor1, tensor2, v), (nconList_1, nconList_2, nconList_v))
                 
                 out = axpy!(1, v_new, out)
