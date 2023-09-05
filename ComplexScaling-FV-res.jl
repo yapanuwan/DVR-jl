@@ -9,12 +9,13 @@ d = 3
 n = 2
 N = 96
 ϕ = pi/6
+n_imag = 1
 
 open("ComplexScaling-FV-res.dat", "w") do f
     for L = range(20, 35, length=16)
         println("Calculating L=", L)
         s = system{T}(d, n, N, L)
-        H = Hamiltonian{T}(s, V_gauss, ϕ, 0, mode)
+        H = Hamiltonian{T}(s, V_gauss, ϕ, n_imag, mode)
         @time evals, _, info = eig(H, 40)
 
         dataline = vcat([L], hcat(real.(evals), imag.(evals))'[:])
