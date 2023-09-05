@@ -19,5 +19,5 @@ for L::T in [16]
     @time H=Hamiltonian{T}(s,V_test,0,0,cpu_tensor)
     println("Solving eigenvalues")
     @time evals,_,_ = eig(H,5)
-    println(real.(evals))
+    println(evals)
 end
