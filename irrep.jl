@@ -49,6 +49,10 @@ function sym_reduce(s, K_partial)
     K_partial_y1 = kron(kron(I, K_partial), I)
     K_partial_z1 = kron(kron(I, I), K_partial)
 
+    K_partial_x1 = K_partial_x1[s.unique_i, :]
+    K_partial_y1 = K_partial_y1[s.unique_i, :]
+    K_partial_z1 = K_partial_z1[s.unique_i, :]
+
     K_partial_x2 = kron(kron(K_partial, I), I)
     K_partial_y2 = kron(kron(I, K_partial), I)
     K_partial_z2 = kron(kron(I, I), K_partial)
@@ -61,13 +65,13 @@ function sym_reduce(s, K_partial)
         end
     end
 
-    K_partial_x1 = K_partial_x1[s.unique_i, :]
-    K_partial_y1 = K_partial_y1[s.unique_i, :]
-    K_partial_z1 = K_partial_z1[s.unique_i, :]
-
     K_partial_x2 = K_partial_x2[:, s.unique_i]
     K_partial_y2 = K_partial_y2[:, s.unique_i]
     K_partial_z2 = K_partial_z2[:, s.unique_i]
 
-    return (K_partial_x1, K_partial_y1, K_partial_z1), (K_partial_x2, K_partial_y2, K_partial_z2)
+    K_partial_xc = K_partial_x2[s.unique_i, :]
+    K_partial_yc = K_partial_y2[s.unique_i, :]
+    K_partial_zc = K_partial_z2[s.unique_i, :]
+
+    return (K_partial_x1, K_partial_y1, K_partial_z1), (K_partial_x2, K_partial_y2, K_partial_z2), (K_partial_xc, K_partial_yc, K_partial_zc)
 end

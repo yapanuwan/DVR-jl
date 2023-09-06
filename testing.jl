@@ -8,8 +8,8 @@ function V_test(r2)
     return -4*exp(-r2/4)
 end
 
-n = 2
-N = 16
+n = 3
+N = 8
 println("\n$n-body system with N=$N")
 
 for L::T in [16]
