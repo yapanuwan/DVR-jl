@@ -11,7 +11,7 @@ N = 96
 ϕ = pi/6
 n_imag = 1
 
-open("ComplexScaling-FV-res.dat", "w") do f
+open("ComplexScaling-FV-P-res.dat", "w") do f
     for L = range(20, 35, length=16)
         println("Calculating L=", L)
         s = system{T}(d, n, N, L)
