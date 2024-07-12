@@ -1,3 +1,6 @@
+# HPC scripts and logs
+hpc/
+
 # Calculation outputs
 *.dat
 *.csv
