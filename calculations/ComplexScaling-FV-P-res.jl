@@ -1,4 +1,4 @@
-include("Hamiltonian.jl")
+include("../Hamiltonian.jl")
 mode = cpu_tensor
 T = Float32 # single-precision mode
 

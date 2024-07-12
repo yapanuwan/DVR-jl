@@ -4,7 +4,7 @@
 
 #./En.run -d 3 -n 3 -N 16 -c pot=v_shifted_gauss,v0=2.0,r=1.5,a=3.0 -c n_eig=20 -c which=li -c tol=1e-6 -L 16 -c phi=0.3 -v
 
-include("Hamiltonian.jl")
+include("../Hamiltonian.jl")
 mode = cpu_tensor
 T = Float32 # single-precision mode
 
